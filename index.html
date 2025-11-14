@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Demo: SDN-Blockchain para Datos Médicos IoT</title>
+    <!-- Carga de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Carga de íconos (Heroicons) -->
+    <script type="module" src="https://unpkg.com/heroicons@2.1.1/24/outline/dist/index.js"></script>
+    <style>
+        /* Fuente Inter */
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Estilo para el bloque de blockchain */
+        .block {
+            border: 2px solid #4A5568; /* gray-700 */
+            background-color: #2D3748; /* gray-800 */
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 12px;
+            animation: fadeIn 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Estilos para logs de acceso */
+        .log-permitido { color: #48BB78; } /* green-500 */
+        .log-denegado { color: #F56565; } /* red-500 */
+    </style>
+</head>
+<body class="bg-gray-900 text-white p-8 antialiased">
+
+    <div class="max-w-7xl mx-auto">
+        <!-- Título -->
+        <header class="mb-8 text-center">
+            <h1 class="text-4xl font-bold text-blue-400">Prototipo: Seguridad de Datos Médicos IoT</h1>
+            <p class="text-lg text-gray-300">Demo de SDN–Blockchain para IoT Hospitalario (Grupo GPP 3 - Hospital "Luz de Vida", Guayaquil)</p>
+        </header>
+
+        <!-- Contenedor principal de la demo -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+            <!-- Columna 1: Dispositivos IoT y Controles -->
+            <div class="lg:col-span-1 space-y-6">
+                
+                <!-- Dispositivos IoT -->
+                <div class="bg-gray-800 p-5 rounded-lg shadow-lg">
+                    <h2 class="text-2xl font-semibold mb-4 border-b border-gray-700 pb-2">Dispositivos IoT (Simulados)</h2>
+                    
+                    <div class="bg-gray-700 p-4 rounded-lg mb-4">
+                        <div class="flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-10 h-10 text-red-400 mr-3">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12Z" />
+                            </svg>
+                            <div>
+                                <h3 class="font-bold text-lg">Monitor de Ritmo Cardíaco</h3>
+                                <p class="text-sm text-gray-300">Piso 3, Hab. 305</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-700 p-4 rounded-lg">
+                        <div class="flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-10 h-10 text-blue-400 mr-3">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v6m-3-3h6m10.963 1.223-1.585 1.586a11.23 11.23 0 0 1-1.282 5.086 11.203 11.203 0 0 1-5.086 1.282l-1.586 1.585a1.87 1.87 0 0 1-2.646 0l-1.586-1.585a11.203 11.203 0 0 1-5.086-1.282 11.23 11.23 0 0 1-1.282-5.086L.923 12.44a1.87 1.87 0 0 1 0-2.646l1.585-1.586a11.23 11.23 0 0 1 1.282-5.086 11.203 11.203 0 0 1 5.086-1.282l1.586-1.585a1.87 1.87 0 0 1 2.646 0l1.586 1.585a11.203 11.203 0 0 1 5.086 1.282 11.23 11.23 0 0 1 1.282 5.086l1.586 1.585a1.87 1.87 0 0 1 0 2.646Z" />
+                            </svg>
+                            <div>
+                                <h3 class="font-bold text-lg">Bomba de Infusión IV</h3>
+                                <p class="text-sm text-gray-300">Piso 2, UCI</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button id="generateDataBtn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg mt-6 transition duration-200">
+                        Simular Nuevos Datos de Paciente
+                    </button>
+                </div>
+
+                <!-- Panel de Control SDN -->
+                <div class="bg-gray-800 p-5 rounded-lg shadow-lg">
+                    <h2 class="text-2xl font-semibold mb-4 border-b border-gray-700 pb-2">Panel de Políticas SDN</h2>
+                    <p class="text-sm text-gray-400 mb-4">Control de acceso basado en roles a los datos de IoT.</p>
+                    
+                    <div class="space-y-3">
+                        <label class="flex items-center justify-between bg-gray-700 p-3 rounded-lg">
+                            <span class="font-medium">Rol: Doctor (Cardiología)</span>
+                            <input type="checkbox" id="policyDoctor" class="form-checkbox h-5 w-5 text-blue-500 bg-gray-900 border-gray-600 rounded" checked disabled>
+                        </label>
+                        <label class="flex items-center justify-between bg-gray-700 p-3 rounded-lg">
+                            <span class="font-medium">Rol: Enfermera (UCI)</span>
+                            <input type="checkbox" id="policyNurse" class="form-checkbox h-5 w-5 text-blue-500 bg-gray-900 border-gray-600 rounded" checked>
+                        </label>
+                        <label class="flex items-center justify-between bg-gray-700 p-3 rounded-lg">
+                            <span class="font-medium">Rol: Administrativo (Recepción)</span>
+                            <input type="checkbox" id="policyAdmin" class="form-checkbox h-5 w-5 text-blue-500 bg-gray-900 border-gray-600 rounded">
+                        </label>
+                    </div>
+
+                    <button id="simulateAccessBtn" class="w-full bg-yellow-600 hover:bg-yellow-700 text-white font-bold py-3 px-4 rounded-lg mt-6 transition duration-200">
+                        Simular Intento de Acceso
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- Columna 2: Log de Acceso y Datos -->
+            <div class="lg:col-span-1 bg-gray-800 p-5 rounded-lg shadow-lg">
+                <h2 class="text-2xl font-semibold mb-4 border-b border-gray-700 pb-2">Log de Acceso (Controlado por SDN)</h2>
+                <div id="accessLog" class="h-64 overflow-y-auto bg-gray-900 p-3 rounded-lg font-mono text-sm">
+                    <p class="text-gray-500">Esperando intentos de acceso...</p>
+                </div>
+
+                <h2 class="text-2xl font-semibold mt-6 mb-4 border-b border-gray-700 pb-2">Datos de IoT (En Tránsito)</h2>
+                <div id="dataFeed" class="h-64 overflow-y-auto bg-gray-900 p-3 rounded-lg font-mono text-sm">
+                    <p class="text-gray-500">Esperando generación de datos...</p>
+                </div>
+            </div>
+
+            <!-- Columna 3: Blockchain Ledger -->
+            <div class="lg:col-span-1 bg-gray-800 p-5 rounded-lg shadow-lg">
+                <h2 class="text-2xl font-semibold mb-4 border-b border-gray-700 pb-2">Blockchain Ledger (Trazabilidad)</h2>
+                <div id="blockchainLedger" class="h-full max-h-[600px] overflow-y-auto pr-2">
+                    <!-- Los bloques se agregarán aquí dinámicamente -->
+                    <div class="block bg-gray-700 border-gray-600">
+                        <strong class="text-green-400">Bloque #0 (Génesis)</strong>
+                        <p class="text-xs text-gray-400">Timestamp: 1730623200</p>
+                        <p class="text-sm break-all">Hash: 0000a1b2c3d4e5f6</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Estado inicial de la simulación
+        let blockchain = [
+            {
+                index: 0,
+                timestamp: 1730623200,
+                data: "Bloque Génesis",
+                prevHash: "0",
+                hash: "0000a1b2c3d4e5f6"
+            }
+        ];
+        let blockIndex = 1;
+        const dataFeedEl = document.getElementById('dataFeed');
+        const accessLogEl = document.getElementById('accessLog');
+        const blockchainLedgerEl = document.getElementById('blockchainLedger');
+
+        // Botones
+        const generateDataBtn = document.getElementById('generateDataBtn');
+        const simulateAccessBtn = document.getElementById('simulateAccessBtn');
+
+        // Políticas SDN
+        const policyDoctor = document.getElementById('policyDoctor');
+        const policyNurse = document.getElementById('policyNurse');
+        const policyAdmin = document.getElementById('policyAdmin');
+
+        // --- Simulación de Generación de Datos (Botón 1) ---
+        generateDataBtn.addEventListener('click', simulateNewData);
+
+        function simulateNewData() {
+            const devices = [
+                { name: "Ritmo Cardíaco", unit: "bpm", value: () => Math.floor(Math.random() * 20 + 70) },
+                { name: "Bomba IV", unit: "ml/h", value: () => Math.floor(Math.random() * 50 + 50) }
+            ];
+            const device = devices[Math.floor(Math.random() * devices.length)];
+            const dataValue = device.value();
+            const dataString = `Dispositivo: ${device.name} | Valor: ${dataValue} ${device.unit}`;
+            
+            // 1. Mostrar en "Datos en Tránsito"
+            logToFeed(dataString);
+
+            // 2. Simular creación de bloque
+            createBlockchainBlock(dataString);
+        }
+
+        function logToFeed(message) {
+            if (dataFeedEl.children[0].classList.contains('text-gray-500')) {
+                dataFeedEl.innerHTML = ''; // Limpiar mensaje inicial
+            }
+            const p = document.createElement('p');
+            p.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            dataFeedEl.prepend(p);
+        }
+
+        function createBlockchainBlock(data) {
+            const lastBlock = blockchain[blockchain.length - 1];
+            const timestamp = Math.floor(Date.now() / 1000);
+            
+            // Simulación simple de hash
+            const dataHash = simpleHash(data);
+            const blockHash = simpleHash(lastBlock.hash + dataHash + timestamp);
+
+            const newBlock = {
+                index: blockIndex,
+                timestamp: timestamp,
+                data: data,
+                dataHash: dataHash,
+                prevHash: lastBlock.hash,
+                hash: blockHash
+            };
+
+            blockchain.push(newBlock);
+            blockIndex++;
+
+            // 3. Actualizar UI del Ledger
+            updateBlockchainUI(newBlock);
+        }
+
+        function updateBlockchainUI(block) {
+            const blockEl = document.createElement('div');
+            blockEl.className = 'block';
+            blockEl.innerHTML = `
+                <strong class="text-blue-300">Bloque #${block.index}</strong>
+                <p class="text-xs text-gray-400">Timestamp: ${block.timestamp}</p>
+                <p class="text-sm font-mono break-all"><strong>Datos (Hash):</strong> ${block.dataHash}</p>
+                <p class="text-sm font-mono break-all text-yellow-400"><strong>Hash Ant:</strong> ${block.prevHash}</p>
+                <p class="text-sm font-mono break-all text-green-400"><strong>Hash:</strong> ${block.hash}</p>
+            `;
+            blockchainLedgerEl.appendChild(blockEl);
+            blockchainLedgerEl.scrollTop = blockchainLedgerEl.scrollHeight; // Auto-scroll
+        }
+
+        // --- Simulación de Acceso (Botón 2) ---
+        simulateAccessBtn.addEventListener('click', simulateAccessAttempt);
+
+        function simulateAccessAttempt() {
+            const roles = ["Doctor (Cardiología)", "Enfermera (UCI)", "Administrativo (Recepción)"];
+            const dataTypes = ["Ritmo Cardíaco", "Bomba IV"];
+
+            const role = roles[Math.floor(Math.random() * roles.length)];
+            const data = dataTypes[Math.floor(Math.random() * dataTypes.length)];
+
+            let hasAccess = false;
+
+            // Lógica de políticas SDN
+            if (role === "Doctor (Cardiología)") {
+                hasAccess = policyDoctor.checked; // Siempre tiene acceso
+            } else if (role === "Enfermera (UCI)") {
+                if (data === "Bomba IV" && policyNurse.checked) {
+                    hasAccess = true;
+                } else if (data === "Ritmo Cardíaco" && policyNurse.checked) {
+                    hasAccess = true; // Asumimos que enfermera UCI puede ver ambos
+                }
+            } else if (role === "Administrativo (Recepción)") {
+                // Admin solo puede acceder si la política está (erróneamente) marcada
+                hasAccess = policyAdmin.checked;
+            }
+
+            // Registrar el intento
+            const logMessage = `Rol [${role}] intentó acceder a [${data}].`;
+            const logResult = hasAccess ? "ACCESO PERMITIDO" : "ACCESO DENEGADO (Política SDN)";
+            const logClass = hasAccess ? "log-permitido" : "log-denegado";
+
+            logToAccess(logMessage, logResult, logClass);
+        }
+
+        function logToAccess(message, result, className) {
+            if (accessLogEl.children[0].classList.contains('text-gray-500')) {
+                accessLogEl.innerHTML = ''; // Limpiar mensaje inicial
+            }
+            const p = document.createElement('p');
+            p.className = 'mb-1';
+            p.innerHTML = `[${new Date().toLocaleTimeString()}] ${message} <strong class="${className}">${result}</strong>`;
+            accessLogEl.prepend(p);
+        }
+
+        // Función de hash simple (solo para fines de demostración)
+        function simpleHash(str) {
+            let hash = 0;
+            for (let i = 0; i < str.length; i++) {
+                const char = str.charCodeAt(i);
+                hash = ((hash << 5) - hash) + char;
+                hash = hash & hash; // Convertir a 32bit integer
+            }
+            return '0000' + Math.abs(hash).toString(16).substr(0, 12); // Simular hash corto
+        }
+
+    </script>
+</body>
+</html>
